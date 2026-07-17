@@ -1,12 +1,5 @@
-from pathlib import Path
-
-script = r"""(() => {
+(() => {
   'use strict';
-
-  /*
-   * Shiref & Shahd engagement invitation
-   * Replace the existing script.js with this complete file.
-   */
 
   const RETURN_URL =
     'https://nukeduke-sys.github.io/shiref_and_shahd_ENGAGEMENT_invitation/';
@@ -19,46 +12,55 @@ script = r"""(() => {
   const $$ = (selector, root = document) =>
     Array.from(root.querySelectorAll(selector));
 
-  /*
-   * ------------------------------------------------------------
-   * Opening envelope and background music
-   * ------------------------------------------------------------
-   */
+  /* ==========================================================
+     Envelope opening and music
+     Music remains stopped until the guest taps the seal.
+     ========================================================== */
 
   const scene = $('#envelopeScene');
   const envelope = $('#envelope');
   const invitation = $('#invitation');
-  const music = $('#backgroundMusic');
   const openButton = $('#openTelegram');
+  const music = $('#backgroundMusic');
 
-  let invitationOpened = false;
+  let opened = false;
   let petalTimer = null;
 
-  async function tryMusic() {
+  if (music) {
+    music.removeAttribute('autoplay');
+    music.pause();
+
+    try {
+      music.currentTime = 0;
+    } catch (_) {
+      // Some browsers block seeking before audio metadata loads.
+    }
+
+    music.volume = 0.55;
+  }
+
+  async function startMusicAfterTap() {
     if (!music) return;
 
     try {
-      music.volume = 0.55;
       await music.play();
     } catch (error) {
-      /*
-       * Autoplay is commonly blocked until the guest taps the seal.
-       * The same function runs again from openInvitation().
-       */
-      console.info('Music will start after the opening interaction.', error);
+      console.info('The browser blocked audio playback.', error);
     }
   }
 
   function openInvitation() {
-    if (invitationOpened) return;
+    if (opened) return;
 
-    invitationOpened = true;
-    tryMusic();
+    opened = true;
+
+    startMusicAfterTap();
     envelope?.classList.add('opening');
     spawnPetals();
 
     window.setTimeout(() => {
       invitation?.setAttribute('aria-hidden', 'false');
+
       window.scrollTo({
         top: 0,
         left: 0,
@@ -75,21 +77,24 @@ script = r"""(() => {
     }, 2450);
   }
 
-  window.addEventListener('load', tryMusic, { once: true });
   openButton?.addEventListener('click', openInvitation);
 
-  /*
-   * ------------------------------------------------------------
-   * Smooth scrolling
-   * ------------------------------------------------------------
-   */
+  openButton?.addEventListener('keydown', event => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      openInvitation();
+    }
+  });
+
+  /* ==========================================================
+     Smooth scrolling
+     ========================================================== */
 
   $$('[data-scroll]').forEach(button => {
     button.addEventListener('click', () => {
       const selector = button.dataset.scroll;
-      if (!selector) return;
+      const destination = selector ? $(selector) : null;
 
-      const destination = $(selector);
       destination?.scrollIntoView({
         behavior: 'smooth',
         block: 'start'
@@ -97,13 +102,11 @@ script = r"""(() => {
     });
   });
 
-  /*
-   * ------------------------------------------------------------
-   * Reveal animations
-   * ------------------------------------------------------------
-   */
+  /* ==========================================================
+     Reveal animations
+     ========================================================== */
 
-  const revealElements = $$('.reveal');
+  const reveals = $$('.reveal');
 
   if ('IntersectionObserver' in window) {
     const observer = new IntersectionObserver(
@@ -121,16 +124,14 @@ script = r"""(() => {
       }
     );
 
-    revealElements.forEach(element => observer.observe(element));
+    reveals.forEach(element => observer.observe(element));
   } else {
-    revealElements.forEach(element => element.classList.add('visible'));
+    reveals.forEach(element => element.classList.add('visible'));
   }
 
-  /*
-   * ------------------------------------------------------------
-   * Falling petals
-   * ------------------------------------------------------------
-   */
+  /* ==========================================================
+     Falling petals
+     ========================================================== */
 
   function spawnPetals() {
     if (petalTimer) return;
@@ -148,6 +149,7 @@ script = r"""(() => {
       if (document.hidden) return;
 
       const petal = document.createElement('i');
+
       petal.className = 'petal';
       petal.style.left = `${Math.random() * 100}vw`;
       petal.style.setProperty(
@@ -167,54 +169,53 @@ script = r"""(() => {
     }, 760);
   }
 
-  /*
-   * ------------------------------------------------------------
-   * Engagement countdown
-   * Egypt time: 27 July 2026 at 12:00 AM
-   * Change the time below when the engagement time is confirmed.
-   * ------------------------------------------------------------
-   */
+  /* ==========================================================
+     Countdown
+     27 July 2026 at midnight, Egypt time.
+     ========================================================== */
 
-  const countdownTarget =
+  const target =
     new Date('2026-07-27T00:00:00+03:00').getTime();
 
-  const daysElement = $('#days');
-  const hoursElement = $('#hours');
-  const minutesElement = $('#minutes');
-  const secondsElement = $('#seconds');
+  const days = $('#days');
+  const hours = $('#hours');
+  const minutes = $('#minutes');
+  const seconds = $('#seconds');
 
   function updateCountdown() {
-    const difference = Math.max(0, countdownTarget - Date.now());
+    const difference = Math.max(0, target - Date.now());
 
-    if (daysElement) {
-      daysElement.textContent =
-        String(Math.floor(difference / 86400000)).padStart(2, '0');
+    if (days) {
+      days.textContent = String(
+        Math.floor(difference / 86400000)
+      ).padStart(2, '0');
     }
 
-    if (hoursElement) {
-      hoursElement.textContent =
-        String(Math.floor(difference / 3600000) % 24).padStart(2, '0');
+    if (hours) {
+      hours.textContent = String(
+        Math.floor(difference / 3600000) % 24
+      ).padStart(2, '0');
     }
 
-    if (minutesElement) {
-      minutesElement.textContent =
-        String(Math.floor(difference / 60000) % 60).padStart(2, '0');
+    if (minutes) {
+      minutes.textContent = String(
+        Math.floor(difference / 60000) % 60
+      ).padStart(2, '0');
     }
 
-    if (secondsElement) {
-      secondsElement.textContent =
-        String(Math.floor(difference / 1000) % 60).padStart(2, '0');
+    if (seconds) {
+      seconds.textContent = String(
+        Math.floor(difference / 1000) % 60
+      ).padStart(2, '0');
     }
   }
 
   updateCountdown();
   window.setInterval(updateCountdown, 1000);
 
-  /*
-   * ------------------------------------------------------------
-   * Message form configuration
-   * ------------------------------------------------------------
-   */
+  /* ==========================================================
+     Form configuration
+     ========================================================== */
 
   const form = $('#messageForm');
   const sendButton = $('#sendMessage');
@@ -222,7 +223,10 @@ script = r"""(() => {
   function ensureHiddenInput(name, value) {
     if (!form) return null;
 
-    let input = $(`input[type="hidden"][name="${name}"]`, form);
+    let input = $(
+      `input[type="hidden"][name="${name}"]`,
+      form
+    );
 
     if (!input) {
       input = document.createElement('input');
@@ -241,49 +245,41 @@ script = r"""(() => {
     form.enctype = 'multipart/form-data';
 
     ensureHiddenInput('_next', RETURN_URL);
-    ensureHiddenInput('_subject', 'New engagement message for Shiref and Shahd');
     ensureHiddenInput('_captcha', 'false');
     ensureHiddenInput('_template', 'table');
     ensureHiddenInput(
-      'event',
-      'Shiref and Shahd Engagement — 27 July 2026'
+      '_subject',
+      'New engagement message for Shiref and Shahd'
     );
-    ensureHiddenInput('submission_type', 'Written message');
 
-    /*
-     * The old synthetic file input is no longer used.
-     * Disabling it prevents an empty drawing field from being submitted.
-     */
     const legacyDrawingInput = $('#drawingFile');
+
     if (legacyDrawingInput) {
       legacyDrawingInput.disabled = true;
     }
   }
 
-  /*
-   * ------------------------------------------------------------
-   * Write / Draw tabs and validation
-   * ------------------------------------------------------------
-   */
+  /* ==========================================================
+     Write / Draw tabs
+     ========================================================== */
 
   function setStudioMode(panelId) {
     const drawMode = panelId === 'drawPanel';
 
     $$('.studio-tab').forEach(tab => {
       const active = tab.dataset.panel === panelId;
+
       tab.classList.toggle('active', active);
       tab.setAttribute('aria-selected', String(active));
     });
 
     $$('.studio-panel').forEach(panel => {
-      panel.classList.toggle('active', panel.id === panelId);
+      panel.classList.toggle(
+        'active',
+        panel.id === panelId
+      );
     });
 
-    /*
-     * Disabled fields are not included in FormData.
-     * This keeps written-message fields out of drawing emails and
-     * drawing fields out of written-message emails.
-     */
     $$('#writePanel input, #writePanel textarea, #writePanel select')
       .forEach(element => {
         element.disabled = drawMode;
@@ -294,18 +290,26 @@ script = r"""(() => {
         element.disabled = !drawMode;
       });
 
-    const guestName = $('#writePanel input[name="guest_name"]');
-    const message = $('#writePanel textarea[name="message"]');
-    const drawingName = $('#drawPanel input[name="drawing_from"]');
+    const guestName =
+      $('#writePanel input[name="guest_name"]');
 
-    if (guestName) guestName.required = !drawMode;
-    if (message) message.required = !drawMode;
-    if (drawingName) drawingName.required = drawMode;
+    const message =
+      $('#writePanel textarea[name="message"]');
 
-    ensureHiddenInput(
-      'submission_type',
-      drawMode ? 'Drawing' : 'Written message'
-    );
+    const drawingName =
+      $('#drawPanel input[name="drawing_from"]');
+
+    if (guestName) {
+      guestName.required = !drawMode;
+    }
+
+    if (message) {
+      message.required = !drawMode;
+    }
+
+    if (drawingName) {
+      drawingName.required = drawMode;
+    }
 
     ensureHiddenInput(
       '_subject',
@@ -317,8 +321,9 @@ script = r"""(() => {
 
   $$('.studio-tab').forEach(tab => {
     tab.addEventListener('click', () => {
-      const panelId = tab.dataset.panel;
-      if (panelId) setStudioMode(panelId);
+      if (tab.dataset.panel) {
+        setStudioMode(tab.dataset.panel);
+      }
     });
   });
 
@@ -328,11 +333,9 @@ script = r"""(() => {
       : 'writePanel'
   );
 
-  /*
-   * ------------------------------------------------------------
-   * Written-message editor
-   * ------------------------------------------------------------
-   */
+  /* ==========================================================
+     Written-message editor
+     ========================================================== */
 
   const messageText = $('#messageText');
 
@@ -344,44 +347,47 @@ script = r"""(() => {
 
   $('#paperColor')?.addEventListener('input', event => {
     if (messageText) {
-      messageText.style.backgroundColor = event.target.value;
+      messageText.style.backgroundColor =
+        event.target.value;
     }
   });
 
   $('#textSize')?.addEventListener('input', event => {
     if (messageText) {
-      messageText.style.fontSize = `${event.target.value}px`;
+      messageText.style.fontSize =
+        `${event.target.value}px`;
     }
   });
 
   $('#fontChoice')?.addEventListener('change', event => {
     if (messageText) {
-      messageText.style.fontFamily = event.target.value;
+      messageText.style.fontFamily =
+        event.target.value;
     }
   });
 
   $('#textAlign')?.addEventListener('change', event => {
     if (messageText) {
-      messageText.style.textAlign = event.target.value;
+      messageText.style.textAlign =
+        event.target.value;
     }
   });
 
-  /*
-   * ------------------------------------------------------------
-   * Drawing studio
-   * ------------------------------------------------------------
-   */
+  /* ==========================================================
+     Drawing studio
+     ========================================================== */
 
   const canvas = $('#messageCanvas');
-  const canvasShell = $('#canvasShell');
+  const shell = $('#canvasShell');
 
-  let drawingContext = null;
-  let isDrawing = false;
-  let activePointerId = null;
+  let context = null;
+  let drawing = false;
   let drawingHasInk = false;
-  const drawingHistory = [];
+  let activePointer = null;
 
-  function getCanvasBackground() {
+  const history = [];
+
+  function getCanvasColor() {
     return $('#canvasColor')?.value || '#fffaf3';
   }
 
@@ -390,7 +396,9 @@ script = r"""(() => {
   }
 
   function getBrushSize() {
-    return Number($('#brushSize')?.value || 6);
+    return Number(
+      $('#brushSize')?.value || 6
+    );
   }
 
   function getBorderChoice() {
@@ -399,97 +407,112 @@ script = r"""(() => {
 
   function updateCanvasAppearance() {
     if (canvas) {
-      canvas.style.backgroundColor = getCanvasBackground();
+      canvas.style.backgroundColor =
+        getCanvasColor();
     }
 
-    if (!canvasShell) return;
+    if (!shell) return;
 
-    const rootStyle = getComputedStyle(document.documentElement);
+    const rootStyle =
+      getComputedStyle(document.documentElement);
+
     const red =
-      rootStyle.getPropertyValue('--red').trim() || '#5c0712';
-    const gold =
-      rootStyle.getPropertyValue('--gold').trim() || '#d3af37';
+      rootStyle.getPropertyValue('--red').trim() ||
+      '#5c0712';
 
-    const borderChoice = getBorderChoice();
+    const gold =
+      rootStyle.getPropertyValue('--gold').trim() ||
+      '#d3af37';
+
+    const borderChoice =
+      getBorderChoice();
 
     if (borderChoice === 'none') {
-      canvasShell.style.border = 'none';
+      shell.style.border = 'none';
     } else if (borderChoice === 'single') {
-      canvasShell.style.border = `3px solid ${red}`;
+      shell.style.border =
+        `3px solid ${red}`;
     } else {
-      canvasShell.style.border = `6px double ${gold}`;
+      shell.style.border =
+        `6px double ${gold}`;
     }
   }
 
   function canvasPoint(event) {
-    if (!canvas) {
-      return { x: 0, y: 0 };
-    }
-
-    const rectangle = canvas.getBoundingClientRect();
+    const rectangle =
+      canvas.getBoundingClientRect();
 
     return {
       x:
         (event.clientX - rectangle.left) *
         (canvas.width / rectangle.width),
+
       y:
         (event.clientY - rectangle.top) *
         (canvas.height / rectangle.height)
     };
   }
 
-  function saveDrawingState() {
+  function saveState() {
     if (!canvas) return;
 
-    drawingHistory.push({
+    history.push({
       image: canvas.toDataURL('image/png'),
       hasInk: drawingHasInk
     });
 
-    if (drawingHistory.length > 25) {
-      drawingHistory.shift();
+    if (history.length > 25) {
+      history.shift();
     }
   }
 
-  function restoreDrawingState(state) {
-    if (!canvas || !drawingContext || !state) return;
+  function restoreState(state) {
+    if (!state || !canvas || !context) return;
 
     const image = new Image();
 
     image.onload = () => {
-      drawingContext.clearRect(0, 0, canvas.width, canvas.height);
-      drawingContext.drawImage(image, 0, 0);
-      drawingHasInk = Boolean(state.hasInk);
+      context.clearRect(
+        0,
+        0,
+        canvas.width,
+        canvas.height
+      );
+
+      context.drawImage(image, 0, 0);
+      drawingHasInk = state.hasInk;
     };
 
     image.src = state.image;
   }
 
   function startDrawing(event) {
-    if (!canvas || !drawingContext) return;
+    if (!canvas || !context) return;
 
     event.preventDefault();
-    saveDrawingState();
 
-    isDrawing = true;
+    saveState();
+
+    drawing = true;
     drawingHasInk = true;
-    activePointerId = event.pointerId;
+    activePointer = event.pointerId;
 
-    canvas.setPointerCapture?.(event.pointerId);
+    canvas.setPointerCapture?.(
+      event.pointerId
+    );
 
     const point = canvasPoint(event);
-    drawingContext.beginPath();
-    drawingContext.moveTo(point.x, point.y);
+
+    context.beginPath();
+    context.moveTo(point.x, point.y);
   }
 
-  function continueDrawing(event) {
+  function draw(event) {
     if (
-      !canvas ||
-      !drawingContext ||
-      !isDrawing ||
+      !drawing ||
       (
-        activePointerId !== null &&
-        event.pointerId !== activePointerId
+        activePointer !== null &&
+        event.pointerId !== activePointer
       )
     ) {
       return;
@@ -498,146 +521,174 @@ script = r"""(() => {
     event.preventDefault();
 
     const point = canvasPoint(event);
-    drawingContext.strokeStyle = getInkColor();
-    drawingContext.lineWidth = getBrushSize();
-    drawingContext.lineTo(point.x, point.y);
-    drawingContext.stroke();
+
+    context.strokeStyle = getInkColor();
+    context.lineWidth = getBrushSize();
+    context.lineTo(point.x, point.y);
+    context.stroke();
   }
 
   function stopDrawing(event) {
     if (
-      activePointerId !== null &&
+      activePointer !== null &&
       event?.pointerId !== undefined &&
-      event.pointerId !== activePointerId
+      event.pointerId !== activePointer
     ) {
       return;
     }
 
-    isDrawing = false;
-    activePointerId = null;
-    drawingContext?.closePath();
-  }
-
-  function clearDrawing() {
-    if (!canvas || !drawingContext) return;
-
-    saveDrawingState();
-    drawingContext.clearRect(0, 0, canvas.width, canvas.height);
-    drawingHasInk = false;
-  }
-
-  function undoDrawing() {
-    const previousState = drawingHistory.pop();
-    if (!previousState) return;
-
-    restoreDrawingState(previousState);
+    drawing = false;
+    activePointer = null;
+    context?.closePath();
   }
 
   function exportDrawingBlob() {
     return new Promise((resolve, reject) => {
       if (!canvas) {
-        reject(new Error('Drawing canvas was not found.'));
+        reject(
+          new Error(
+            'Drawing canvas was not found.'
+          )
+        );
         return;
       }
 
-      /*
-       * Export on a separate canvas so the selected paper color and
-       * border become part of the PNG attachment.
-       */
-      const exportCanvas = document.createElement('canvas');
-      exportCanvas.width = canvas.width;
-      exportCanvas.height = canvas.height;
+      const output =
+        document.createElement('canvas');
 
-      const exportContext = exportCanvas.getContext('2d');
+      output.width = canvas.width;
+      output.height = canvas.height;
 
-      if (!exportContext) {
-        reject(new Error('Could not create the drawing image.'));
+      const outputContext =
+        output.getContext('2d');
+
+      if (!outputContext) {
+        reject(
+          new Error(
+            'Could not create the drawing image.'
+          )
+        );
         return;
       }
 
-      exportContext.fillStyle = getCanvasBackground();
-      exportContext.fillRect(
+      outputContext.fillStyle =
+        getCanvasColor();
+
+      outputContext.fillRect(
         0,
         0,
-        exportCanvas.width,
-        exportCanvas.height
+        output.width,
+        output.height
       );
 
-      exportContext.drawImage(canvas, 0, 0);
+      outputContext.drawImage(
+        canvas,
+        0,
+        0
+      );
 
-      const rootStyle = getComputedStyle(document.documentElement);
+      const rootStyle =
+        getComputedStyle(
+          document.documentElement
+        );
+
       const red =
-        rootStyle.getPropertyValue('--red').trim() || '#5c0712';
-      const gold =
-        rootStyle.getPropertyValue('--gold').trim() || '#d3af37';
+        rootStyle
+          .getPropertyValue('--red')
+          .trim() || '#5c0712';
 
-      const borderChoice = getBorderChoice();
+      const gold =
+        rootStyle
+          .getPropertyValue('--gold')
+          .trim() || '#d3af37';
+
+      const borderChoice =
+        getBorderChoice();
 
       if (borderChoice === 'single') {
-        exportContext.strokeStyle = red;
-        exportContext.lineWidth = 8;
-        exportContext.strokeRect(
+        outputContext.strokeStyle = red;
+        outputContext.lineWidth = 8;
+
+        outputContext.strokeRect(
           18,
           18,
-          exportCanvas.width - 36,
-          exportCanvas.height - 36
+          output.width - 36,
+          output.height - 36
         );
       }
 
       if (borderChoice === 'double') {
-        exportContext.strokeStyle = gold;
-        exportContext.lineWidth = 7;
-        exportContext.strokeRect(
+        outputContext.strokeStyle = gold;
+        outputContext.lineWidth = 7;
+
+        outputContext.strokeRect(
           18,
           18,
-          exportCanvas.width - 36,
-          exportCanvas.height - 36
+          output.width - 36,
+          output.height - 36
         );
 
-        exportContext.lineWidth = 3;
-        exportContext.strokeRect(
+        outputContext.lineWidth = 3;
+
+        outputContext.strokeRect(
           36,
           36,
-          exportCanvas.width - 72,
-          exportCanvas.height - 72
+          output.width - 72,
+          output.height - 72
         );
       }
 
-      exportCanvas.toBlob(
+      output.toBlob(
         blob => {
           if (blob) {
             resolve(blob);
           } else {
             reject(
-              new Error('The drawing could not be converted to PNG.')
+              new Error(
+                'The drawing could not be converted to PNG.'
+              )
             );
           }
         },
-        'image/png',
-        1
+        'image/png'
       );
     });
   }
 
   if (canvas) {
-    drawingContext = canvas.getContext('2d');
+    context = canvas.getContext('2d');
 
-    if (drawingContext) {
-      drawingContext.lineCap = 'round';
-      drawingContext.lineJoin = 'round';
+    if (context) {
+      context.lineCap = 'round';
+      context.lineJoin = 'round';
     }
 
-    /*
-     * The visible background is controlled by CSS so the raw canvas
-     * remains transparent. It is added permanently during PNG export.
-     */
     updateCanvasAppearance();
 
-    canvas.addEventListener('pointerdown', startDrawing);
-    canvas.addEventListener('pointermove', continueDrawing);
-    canvas.addEventListener('pointerup', stopDrawing);
-    canvas.addEventListener('pointercancel', stopDrawing);
-    canvas.addEventListener('pointerleave', stopDrawing);
+    canvas.addEventListener(
+      'pointerdown',
+      startDrawing
+    );
+
+    canvas.addEventListener(
+      'pointermove',
+      draw
+    );
+
+    canvas.addEventListener(
+      'pointerup',
+      stopDrawing
+    );
+
+    canvas.addEventListener(
+      'pointercancel',
+      stopDrawing
+    );
+
+    canvas.addEventListener(
+      'pointerleave',
+      stopDrawing
+    );
 
     $('#canvasColor')?.addEventListener(
       'input',
@@ -649,197 +700,234 @@ script = r"""(() => {
       updateCanvasAppearance
     );
 
-    $('#clearCanvas')?.addEventListener('click', clearDrawing);
-    $('#undoCanvas')?.addEventListener('click', undoDrawing);
+    $('#clearCanvas')?.addEventListener(
+      'click',
+      () => {
+        saveState();
+
+        context?.clearRect(
+          0,
+          0,
+          canvas.width,
+          canvas.height
+        );
+
+        drawingHasInk = false;
+      }
+    );
+
+    $('#undoCanvas')?.addEventListener(
+      'click',
+      () => {
+        restoreState(history.pop());
+      }
+    );
   }
 
-  /*
-   * ------------------------------------------------------------
-   * Form submission
-   *
-   * Written messages:
-   * - Use the normal FormSubmit endpoint.
-   * - FormSubmit reads _next and returns to the invitation.
-   *
-   * Drawings:
-   * - Convert the canvas to a real PNG Blob.
-   * - Submit it with multipart FormData to FormSubmit AJAX.
-   * - Redirect manually after success.
-   * ------------------------------------------------------------
-   */
+  /* ==========================================================
+     Form submission
+     ========================================================== */
 
-  let submissionInProgress = false;
+  let submitting = false;
 
-  function setSendingState(sending, message = 'Sending...') {
-    submissionInProgress = sending;
+  function setSending(active, text) {
+    submitting = active;
 
     if (!sendButton) return;
 
     if (!sendButton.dataset.originalText) {
-      sendButton.dataset.originalText = sendButton.textContent || '';
+      sendButton.dataset.originalText =
+        sendButton.textContent || '';
     }
 
-    sendButton.disabled = sending;
-    sendButton.textContent = sending
-      ? message
+    sendButton.disabled = active;
+
+    sendButton.textContent = active
+      ? text
       : sendButton.dataset.originalText;
   }
 
-  function addWrittenStyleMetadata() {
-    ensureHiddenInput(
-      'message_text_color',
-      $('#textColor')?.value || '#5c0712'
-    );
+  form?.addEventListener(
+    'submit',
+    async event => {
+      if (submitting) {
+        event.preventDefault();
+        return;
+      }
 
-    ensureHiddenInput(
-      'message_paper_color',
-      $('#paperColor')?.value || '#fffaf3'
-    );
+      const drawMode =
+        $('#drawPanel')
+          ?.classList
+          .contains('active') === true;
 
-    ensureHiddenInput(
-      'message_text_size',
-      `${$('#textSize')?.value || 22}px`
-    );
+      /*
+       * Written messages use normal form submission.
+       */
+      if (!drawMode) {
+        form.action = FORM_ACTION;
+        form.method = 'POST';
+        form.enctype =
+          'multipart/form-data';
 
-    ensureHiddenInput(
-      'message_font_style',
-      $('#fontChoice')?.value || 'serif'
-    );
+        ensureHiddenInput(
+          '_next',
+          RETURN_URL
+        );
 
-    ensureHiddenInput(
-      'message_alignment',
-      $('#textAlign')?.value || 'left'
-    );
+        ensureHiddenInput(
+          '_subject',
+          'New engagement message for Shiref and Shahd'
+        );
 
-    const guestEmail =
-      $('#writePanel input[name="guest_email"]')?.value.trim();
+        const guestEmail =
+          $('#writePanel input[name="guest_email"]')
+            ?.value
+            .trim();
 
-    if (guestEmail) {
-      ensureHiddenInput('_replyto', guestEmail);
-    } else {
-      const replyTo = $('input[name="_replyto"]', form);
-      replyTo?.remove();
-    }
-  }
+        if (guestEmail) {
+          ensureHiddenInput(
+            '_replyto',
+            guestEmail
+          );
+        }
 
-  form?.addEventListener('submit', async event => {
-    if (submissionInProgress) {
+        setSending(
+          true,
+          'Sending message...'
+        );
+
+        return;
+      }
+
+      /*
+       * Drawings use AJAX because canvas data must be
+       * converted into a PNG attachment first.
+       */
       event.preventDefault();
-      return;
-    }
 
-    const drawMode =
-      $('#drawPanel')?.classList.contains('active') === true;
+      const drawingName =
+        $('#drawPanel input[name="drawing_from"]')
+          ?.value
+          .trim();
 
-    /*
-     * Written message: keep the normal browser submission so
-     * FormSubmit can perform the _next redirect itself.
-     */
-    if (!drawMode) {
-      ensureHiddenInput('_next', RETURN_URL);
-      ensureHiddenInput(
-        '_subject',
-        'New engagement message for Shiref and Shahd'
+      if (!drawingName) {
+        alert(
+          'Please enter your name before sending the drawing.'
+        );
+
+        $('#drawPanel input[name="drawing_from"]')
+          ?.focus();
+
+        return;
+      }
+
+      if (!drawingHasInk) {
+        alert(
+          'Please draw something before sending.'
+        );
+
+        return;
+      }
+
+      setSending(
+        true,
+        'Sending drawing...'
       );
-      ensureHiddenInput('submission_type', 'Written message');
-
-      addWrittenStyleMetadata();
-
-      form.action = FORM_ACTION;
-      form.method = 'POST';
-      form.enctype = 'multipart/form-data';
-
-      setSendingState(true, 'Sending message...');
-      return;
-    }
-
-    /*
-     * Drawing submission uses AJAX because canvas content is not an
-     * ordinary form field and must first become a PNG attachment.
-     */
-    event.preventDefault();
-
-    const drawingName =
-      $('#drawPanel input[name="drawing_from"]')?.value.trim();
-
-    if (!drawingName) {
-      alert('Please enter your name before sending the drawing.');
-      $('#drawPanel input[name="drawing_from"]')?.focus();
-      return;
-    }
-
-    if (!drawingHasInk) {
-      alert('Please draw something before sending.');
-      canvas?.focus();
-      return;
-    }
-
-    setSendingState(true, 'Sending drawing...');
-
-    try {
-      const drawingBlob = await exportDrawingBlob();
-      const formData = new FormData(form);
-
-      formData.delete('_next');
-      formData.set(
-        '_subject',
-        `New engagement drawing from ${drawingName}`
-      );
-      formData.set('submission_type', 'Drawing');
-      formData.set('drawing_from', drawingName);
-      formData.set('drawing_ink_color', getInkColor());
-      formData.set('drawing_paper_color', getCanvasBackground());
-      formData.set('drawing_brush_size', String(getBrushSize()));
-      formData.set('drawing_border', getBorderChoice());
-
-      formData.append(
-        'attachment',
-        drawingBlob,
-        `engagement-drawing-${Date.now()}.png`
-      );
-
-      const response = await fetch(FORM_AJAX_ACTION, {
-        method: 'POST',
-        headers: {
-          Accept: 'application/json'
-        },
-        body: formData
-      });
-
-      let responseData = {};
 
       try {
-        responseData = await response.json();
+        const drawingBlob =
+          await exportDrawingBlob();
+
+        const formData =
+          new FormData(form);
+
+        formData.delete('_next');
+
+        formData.set(
+          '_subject',
+          `New engagement drawing from ${drawingName}`
+        );
+
+        formData.set(
+          'submission_type',
+          'Drawing'
+        );
+
+        formData.set(
+          'drawing_from',
+          drawingName
+        );
+
+        formData.set(
+          'drawing_ink_color',
+          getInkColor()
+        );
+
+        formData.set(
+          'drawing_canvas_color',
+          getCanvasColor()
+        );
+
+        formData.set(
+          'drawing_brush_size',
+          String(getBrushSize())
+        );
+
+        formData.set(
+          'drawing_border',
+          getBorderChoice()
+        );
+
+        formData.append(
+          'attachment',
+          drawingBlob,
+          `engagement-drawing-${Date.now()}.png`
+        );
+
+        const response = await fetch(
+          FORM_AJAX_ACTION,
+          {
+            method: 'POST',
+
+            headers: {
+              Accept: 'application/json'
+            },
+
+            body: formData
+          }
+        );
+
+        let result = {};
+
+        try {
+          result = await response.json();
+        } catch (_) {
+          // HTTP status remains authoritative.
+        }
+
+        if (!response.ok) {
+          throw new Error(
+            result.message ||
+            `FormSubmit returned HTTP ${response.status}.`
+          );
+        }
+
+        window.location.assign(
+          RETURN_URL
+        );
       } catch (error) {
-        console.info(
-          'FormSubmit returned a non-JSON response.',
+        console.error(
+          'Drawing submission failed:',
           error
         );
-      }
 
-      if (!response.ok) {
-        throw new Error(
-          responseData.message ||
-          `FormSubmit returned HTTP ${response.status}.`
+        alert(
+          'The drawing could not be sent. ' +
+          'Please check your connection and try again.'
         );
+
+        setSending(false);
       }
-
-      window.location.assign(RETURN_URL);
-    } catch (error) {
-      console.error('Drawing submission failed:', error);
-
-      alert(
-        'The drawing could not be sent. Please check your internet ' +
-        'connection and try again.'
-      );
-
-      setSendingState(false);
     }
-  });
+  );
 })();
-"""
-
-path = Path("/mnt/data/script.js")
-path.write_text(script, encoding="utf-8")
-print(path)
-print(f"{len(script.splitlines())} lines")

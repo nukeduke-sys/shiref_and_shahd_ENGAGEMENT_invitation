@@ -11,7 +11,7 @@ script = r"""(() => {
   const RETURN_URL =
     'https://nukeduke-sys.github.io/shiref_and_shahd_ENGAGEMENT_invitation/';
 
-  const FORM_EMAIL = 'shiref2338@gmail.com';
+  const FORM_EMAIL = 'shirefhamdy2338@gmail.com';
   const FORM_ACTION = `https://formsubmit.co/${FORM_EMAIL}`;
   const FORM_AJAX_ACTION = `https://formsubmit.co/ajax/${FORM_EMAIL}`;
 

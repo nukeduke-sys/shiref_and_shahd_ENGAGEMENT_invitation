@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+      content="width=device-width,initial-scale=1,maximum-scale=5,viewport-fit=cover">
+    <meta name="theme-color" content="#5c0712">
+    <title>Shiref ♥ Shahd — Engagement Invitation</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Italianno&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap"
+      rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+
+    <noscript>
+      <style>
+      .envelope-scene{display:none!important}.invitation{display:block!important}.reveal{opacity:1!important;transform:none!important}
+    </style>
+    </noscript>
+  </head>
+  <body>
+    <div class="grain" aria-hidden="true"></div>
+    <div id="petalField" aria-hidden="true"></div>
+
+    <section id="envelopeScene" class="envelope-scene"
+      aria-label="Open invitation">
+      <div class="spotlight" aria-hidden="true"></div>
+      <div class="envelope-wrap">
+        <div class="envelope-shadow" aria-hidden="true"></div>
+        <div class="envelope" id="envelope">
+          <div class="envelope-back"></div>
+          <div class="letter-preview">
+            <img src="assets/double-sheen-emblem.png" alt="Double Sheen emblem">
+            <span>Shiref <b>♥</b> Shahd</span>
+          </div>
+          <div class="envelope-left"></div>
+          <div class="envelope-right"></div>
+          <div class="envelope-front"></div>
+          <div class="envelope-flap"></div>
+          <button id="openTelegram" class="seal-button" type="button"
+            aria-label="Tap the seal to open our engagement invitation">
+            <img src="assets/double-sheen-emblem.png" alt>
+            <span>OPEN</span>
+          </button>
+        </div>
+        <p class="opening-note">Tap the seal to open our engagement
+          invitation</p>
+      </div>
+    </section>
+
+    <main id="invitation" class="invitation" aria-hidden="false">
+      <section class="hero section" id="home">
+        <div class="silk silk-a" aria-hidden="true"></div>
+        <div class="silk silk-b" aria-hidden="true"></div>
+        <div class="hero-frame" aria-hidden="true"></div>
+
+        <div class="hero-card reveal">
+          <div class="hero-grid">
+            <div class="emblem-panel">
+              <span class="mini-caption">Together with our families</span>
+              <img class="main-emblem" src="assets/double-sheen-emblem.png"
+                alt="Shiref and Shahd double Sheen emblem">
+              <div class="names" aria-label="Shiref and Shahd">
+                <h1>Shiref</h1>
+                <span class="name-heart" aria-hidden="true">♥</span>
+                <h1>Shahd</h1>
+              </div>
+              <p class="engagement-label">ENGAGEMENT CELEBRATION</p>
+            </div>
+
+            <figure class="photo-frame" aria-label="Couple photograph">
+              <img class="couple-photo" src="assets/couple-photo.jpg"
+                alt="Shiref and Shahd">
+              <div class="photo-glow" aria-hidden="true"></div>
+              <div class="frame-corner corner-one"></div>
+              <div class="frame-corner corner-two"></div>
+              <div class="frame-corner corner-three"></div>
+              <div class="frame-corner corner-four"></div>
+            </figure>
+          </div>
+        </div>
+
+        <button class="discover" data-scroll="#quran" type="button">
+          <span class="discover-label">Discover our invitation</span>
+          <span class="discover-arrow" aria-hidden="true">↓</span>
+        </button>
+      </section>
+
+      <section id="quran" class="quran section reveal">
+        <div class="quran-card">
+          <img class="quran-emblem" src="assets/double-sheen-emblem.png" alt>
+          <div class="arabic-ornament">۞</div>
+          <blockquote lang="ar" dir="rtl">وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم
+            مِّنْ أَنفُسِكُمْ أَزْوَاجًا لِّتَسْكُنُوا إِلَيْهَا وَجَعَلَ
+            بَيْنَكُم مَّوَدَّةً وَرَحْمَةً</blockquote>
+          <p lang="ar" dir="rtl">سورة الروم — الآية ٢١</p>
+        </div>
+      </section>
+
+      <section class="details section reveal">
+        <div class="details-heading">
+          <span>SAVE THE DATE</span>
+          <h2>Our Engagement</h2>
+        </div>
+
+        <div class="date-layout">
+          <article class="date-card" aria-label="Monday 27 July 2026">
+            <span class="weekday">MONDAY</span>
+            <strong class="date-number">27</strong>
+            <div class="month-year">
+              <span class="month">JULY</span>
+              <span class="date-separator" aria-hidden="true"></span>
+              <span class="year">2026</span>
+            </div>
+          </article>
+
+          <article class="location-card">
+            <span class="location-icon" aria-hidden="true">⌖</span>
+            <h3>Bride's House</h3>
+            <p>Location details will be shared privately.</p>
+            <div class="gold-divider"><span>◆</span></div>
+            <p class="invitation-copy">We would be honored to celebrate this
+              beautiful promise with you.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="countdown-section section reveal">
+        <div class="countdown-heading">
+          <span>COUNTING EVERY MOMENT</span>
+          <h2>Until Our Engagement</h2>
+        </div>
+
+        <div id="countdown" class="countdown" role="timer" aria-live="polite">
+          <div><strong id="days">00</strong><span>Days</span></div>
+          <div><strong id="hours">00</strong><span>Hours</span></div>
+          <div><strong id="minutes">00</strong><span>Minutes</span></div>
+          <div><strong id="seconds">00</strong><span>Seconds</span></div>
+        </div>
+
+        <div class="target-date-wrap">
+          <span class="target-date-line" aria-hidden="true"></span>
+          <p class="target-date">27 · 07 · 2026</p>
+          <span class="target-date-line" aria-hidden="true"></span>
+        </div>
+      </section>
+
+      <section class="message-section section reveal" id="message">
+        <div class="message-heading">
+          <span>LEAVE US SOMETHING BEAUTIFUL</span>
+          <h2>Write or Draw a Message</h2>
+        </div>
+
+        <form id="messageForm" class="message-studio"
+          action="https://formsubmit.co/shirefhamdy2338@gmail.com" method="POST"
+          enctype="multipart/form-data">
+          <input type="hidden" name="_subject"
+            value="New engagement message for Shiref and Shahd">
+          <input type="hidden" name="_captcha" value="false">
+          <input type="hidden" name="_template" value="table">
+          <input type="hidden" name="event"
+            value="Shiref and Shahd Engagement — 27 July 2026">
+          <input type="file" name="drawing" id="drawingFile" hidden>
+
+          <div class="studio-tabs" role="tablist">
+            <button class="studio-tab active" data-panel="writePanel"
+              type="button">Write</button>
+            <button class="studio-tab" data-panel="drawPanel"
+              type="button">Draw</button>
+          </div>
+
+          <div id="writePanel" class="studio-panel active">
+            <div class="field-row">
+              <label>Your name<input type="text" name="guest_name" required
+                  placeholder="Your name"></label>
+              <label>Your email<input type="email" name="guest_email"
+                  placeholder="Optional"></label>
+            </div>
+            <label>Your message<textarea id="messageText" name="message"
+                required rows="7"
+                placeholder="Write your wish for Shiref and Shahd..."></textarea></label>
+            <div class="editor-tools">
+              <label>Text<input id="textColor" type="color"
+                  value="#5c0712"></label>
+              <label>Paper<input id="paperColor" type="color"
+                  value="#fffaf3"></label>
+              <label>Size<input id="textSize" type="range" min="16" max="34"
+                  value="22"></label>
+              <label>Style<select id="fontChoice"><option
+                    value="serif">Elegant</option><option
+                    value="cursive">Handwritten</option><option
+                    value="sans-serif">Modern</option></select></label>
+              <label>Align<select id="textAlign"><option
+                    value="left">Left</option><option
+                    value="center">Center</option><option
+                    value="right">Right</option></select></label>
+            </div>
+          </div>
+
+          <div id="drawPanel" class="studio-panel">
+            <div class="canvas-shell" id="canvasShell">
+              <canvas id="messageCanvas" width="1200" height="700"></canvas>
+            </div>
+            <div class="editor-tools draw-tools">
+              <label>Ink<input id="inkColor" type="color"
+                  value="#5c0712"></label>
+              <label>Canvas<input id="canvasColor" type="color"
+                  value="#fffaf3"></label>
+              <label>Brush<input id="brushSize" type="range" min="2" max="28"
+                  value="6"></label>
+              <label>Border<select id="borderChoice"><option
+                    value="double">Double gold</option><option
+                    value="single">Single red</option><option
+                    value="none">None</option></select></label>
+              <button id="undoCanvas" class="tool-button"
+                type="button">Undo</button>
+              <button id="clearCanvas" class="tool-button"
+                type="button">Clear</button>
+            </div>
+            <label class="draw-name">Your name<input type="text"
+                name="drawing_from" placeholder="Your name"></label>
+          </div>
+
+          <button id="sendMessage" class="send-button" type="submit">Send to
+            Shiref ♥ Shahd</button>
+          <p class="delivery-note">We Will Really Appreciate Your Message.</p>
+        </form>
+      </section>
+
+      <footer>
+        <img src="assets/double-sheen-emblem.png" alt>
+        <h3 class="footer-names"><span class="footer-name">Shiref</span><span
+            class="footer-heart">♥</span><span
+            class="footer-name">Shahd</span></h3>
+        <p>27 July 2026 · Bride's House</p>
+      </footer>
+    </main>
+
+    <audio id="backgroundMusic" loop preload="auto" autoplay>
+      <source src="assets/music.mp3" type="audio/mpeg">
+    </audio>
+    <script src="script.js"></script>
+  </body>
+</html>
